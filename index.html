@@ -1,0 +1,1307 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2026 釜山五天四夜自由行 🇰🇷 (12/15 - 12/19)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700;900&display=swap" rel="stylesheet">
+  <!-- Leaflet CSS & JS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <style>
+    body {
+      font-family: 'Noto Sans TC', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .glass-card {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(226, 232, 240, 0.8);
+    }
+    .day-tab.active {
+      background: linear-gradient(135deg, #0284c7, #2563eb);
+      color: white;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    .num-marker {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 9999px;
+      font-weight: 800;
+      font-size: 13px;
+      color: #ffffff;
+      border: 2.5px solid #ffffff;
+      box-shadow: 0 3px 8px rgba(15, 23, 42, 0.35);
+      transition: transform 0.15s ease;
+    }
+    .num-marker:hover {
+      transform: scale(1.18);
+    }
+    .house-pin-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transform: translateY(-6px);
+      transition: transform 0.15s ease;
+      filter: drop-shadow(0 4px 8px rgba(15, 23, 42, 0.4));
+    }
+    .house-pin-wrap:hover {
+      transform: translateY(-8px) scale(1.12);
+    }
+    .house-pin-label {
+      margin-top: 1px;
+      padding: 1px 6px;
+      border-radius: 9999px;
+      font-size: 10px;
+      font-weight: 800;
+      color: #ffffff;
+      white-space: nowrap;
+      border: 1.5px solid #ffffff;
+      line-height: 1.3;
+    }
+    .spot-row {
+      cursor: pointer;
+      transition: background-color 0.15s ease, transform 0.1s ease;
+    }
+    .spot-row:hover {
+      background-color: #f1f5f9;
+    }
+    .leaflet-popup-content-wrapper {
+      border-radius: 12px;
+      font-family: 'Noto Sans TC', sans-serif;
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-16">
+
+  <!-- Hero Header -->
+  <header class="relative bg-gradient-to-br from-sky-900 via-blue-900 to-indigo-950 text-white overflow-hidden">
+    <div class="absolute inset-0 opacity-20 bg-[radial-gradient(#38bdf8_1px,transparent_1px)] [background-size:20px_20px]"></div>
+    <div class="relative max-w-6xl mx-auto px-4 pt-8 pb-10 sm:px-6">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-sky-500/20 text-sky-200 border border-sky-400/30">
+          🌊 BUSAN WINTER TRIP 2026
+        </span>
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-200 border border-emerald-400/30">
+          ✨ 目前版本：v3.5（11/15 最新定案：後兩晚全住松島萬豪、Day2動線優化＆南浦醫美/影島一隻雞）
+        </span>
+      </div>
+
+      <h1 class="text-3xl sm:text-4xl font-black tracking-tight mb-2">
+        🇰🇷 釜山五天四夜自由行
+      </h1>
+      <p class="text-sky-200 text-sm sm:text-base mb-6">
+        2026/12/15（二）～ 12/19（六）｜6 人團（濬豪、媺璇、昱菱、玟諭、萱、秀燕）點擊行程項目可定位右側地圖
+      </p>
+
+      <!-- Quick Stats Pills -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-left">
+        <div class="bg-white/10 backdrop-blur-md rounded-xl p-3 border border-white/15">
+          <div class="text-xs text-sky-200">第 1、2 晚住宿（已定案）</div>
+          <div class="text-base font-bold mt-0.5">🏨 海雲飯店公寓</div>
+          <div class="text-[11px] text-sky-300 mt-0.5">12/15–12/16 全員海雲台會合</div>
+        </div>
+        <div class="bg-white/10 backdrop-blur-md rounded-xl p-3 border border-white/15">
+          <div class="text-xs text-sky-200">第 3、4 晚住宿（全新拍板！）</div>
+          <div class="text-base font-bold mt-0.5">🌊 松島海灘萬豪酒店</div>
+          <div class="text-[11px] text-emerald-300 mt-0.5">12/17–12/18 全落地窗一線海景</div>
+        </div>
+        <div class="bg-white/10 backdrop-blur-md rounded-xl p-3 border border-white/15">
+          <div class="text-xs text-sky-200">膠囊列車開搶鬧鐘</div>
+          <div class="text-base font-bold mt-0.5">🚋 11/17 (二) 07:00</div>
+          <div class="text-[11px] text-sky-300 mt-0.5">鎖定 16:00 青沙浦➔尾浦回程</div>
+        </div>
+        <div class="bg-white/10 backdrop-blur-md rounded-xl p-3 border border-white/15">
+          <div class="text-xs text-sky-200">Day 4 動線新拍板</div>
+          <div class="text-base font-bold mt-0.5">🚠 纜車➔烤肉➔醫美</div>
+          <div class="text-[11px] text-sky-300 mt-0.5">白淺灘夕陽 ➔ 影島一隻雞</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 -mt-5 relative z-10 space-y-8">
+
+    <!-- Flight Cards (4 Flight Groups for 6 Members) -->
+    <section class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <!-- Outbound -->
+      <div class="glass-card rounded-2xl p-4 shadow-sm border-l-4 border-l-sky-500 space-y-3">
+        <div class="flex items-center justify-between flex-wrap gap-1">
+          <span class="px-2.5 py-0.5 text-xs font-bold bg-sky-100 text-sky-800 rounded">去程航班總表｜12/15 13:15 於「海雲飯店公寓」全員會合！</span>
+          <span class="text-xs font-medium text-sky-700">6人全數已購票 🎉</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+          <div class="p-2.5 rounded-xl bg-purple-50/70 border border-purple-200">
+            <div class="flex items-center justify-between font-bold text-purple-900">
+              <span>① 玟諭 (1人｜台中 RMQ)</span>
+              <span>真航空 LJ586</span>
+            </div>
+            <div class="text-sm font-black text-slate-800 mt-1">12/14 (一) 16:15 ➔ 19:35</div>
+            <div class="text-[11px] text-purple-700 mt-0.5">✨ 提前一晚抵達釜山！</div>
+          </div>
+
+          <div class="p-2.5 rounded-xl bg-rose-50/70 border border-rose-200">
+            <div class="flex items-center justify-between font-bold text-rose-900">
+              <span>② 萱 (1人｜桃園 TPE)</span>
+              <span>真航空 LJ578</span>
+            </div>
+            <div class="text-sm font-black text-slate-800 mt-1">12/15 (二) 02:40 ➔ 06:10</div>
+            <div class="text-[11px] text-rose-700 mt-0.5">🔥 紅眼早班機！先去海雲台找玟諭/休息</div>
+          </div>
+
+          <div class="p-2.5 rounded-xl bg-indigo-50/70 border border-indigo-200">
+            <div class="flex items-center justify-between font-bold text-indigo-900">
+              <span>③ 媺璇、昱菱、秀燕 (3人｜台中)</span>
+              <span>星宇 JX310</span>
+            </div>
+            <div class="text-sm font-black text-slate-800 mt-1">12/15 (二) 08:10 ➔ 11:30</div>
+            <div class="text-[11px] text-indigo-700 mt-0.5">🛬 與濬豪同分同秒降落金海機場！</div>
+          </div>
+
+          <div class="p-2.5 rounded-xl bg-sky-50/70 border border-sky-200">
+            <div class="flex items-center justify-between font-bold text-sky-900">
+              <span>④ 濬豪 (1人｜桃園 TPE)</span>
+              <span>星宇 JX900</span>
+            </div>
+            <div class="text-sm font-black text-slate-800 mt-1">12/15 (二) 08:15 ➔ 11:30</div>
+            <div class="text-[11px] text-sky-700 mt-0.5">🛬 機場與台中 3 人會合直衝海雲台！</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Inbound -->
+      <div class="glass-card rounded-2xl p-4 shadow-sm border-l-4 border-l-emerald-500 space-y-3">
+        <div class="flex items-center justify-between flex-wrap gap-1">
+          <span class="px-2.5 py-0.5 text-xs font-bold bg-emerald-100 text-emerald-800 rounded">回程航班總表｜12/19 (六) 依班機時段分批送機</span>
+          <span class="text-xs font-medium text-emerald-700">台中4人早午回・桃園2人晚回</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+          <div class="p-2.5 rounded-xl bg-indigo-50/70 border border-indigo-200">
+            <div class="flex items-center justify-between font-bold text-indigo-900">
+              <span>① 媺璇、昱菱、秀燕 (3人➔台中)</span>
+              <span>星宇 JX311</span>
+            </div>
+            <div class="text-sm font-black text-slate-800 mt-1">12:30 起飛 ➔ 14:00 抵台中</div>
+            <div class="text-[11px] text-indigo-700 mt-0.5">🚕 09:15 搭 1 台計程車去金海機場</div>
+          </div>
+
+          <div class="p-2.5 rounded-xl bg-purple-50/70 border border-purple-200">
+            <div class="flex items-center justify-between font-bold text-purple-900">
+              <span>② 玟諭 (1人➔台中 RMQ)</span>
+              <span>真航空 LJ585</span>
+            </div>
+            <div class="text-sm font-black text-slate-800 mt-1">14:00 起飛 ➔ 15:15 抵台中</div>
+            <div class="text-[11px] text-purple-700 mt-0.5">🚕 可 09:15 跟台中組同車去機場或 10:45 出發</div>
+          </div>
+
+          <div class="p-2.5 rounded-xl bg-emerald-50/70 border border-emerald-200">
+            <div class="flex items-center justify-between font-bold text-emerald-900">
+              <span>③ 濬豪 (1人➔桃園 TPE)</span>
+              <span>長榮 BR163</span>
+            </div>
+            <div class="text-sm font-black text-slate-800 mt-1">18:55 起飛 ➔ 20:20 抵桃園</div>
+            <div class="text-[11px] text-emerald-700 mt-0.5">☕ 逛完田浦＆西面，16:00 去機場</div>
+          </div>
+
+          <div class="p-2.5 rounded-xl bg-rose-50/70 border border-rose-200">
+            <div class="flex items-center justify-between font-bold text-rose-900">
+              <span>④ 萱 (1人➔桃園 TPE)</span>
+              <span>真航空 LJ577</span>
+            </div>
+            <div class="text-sm font-black text-slate-800 mt-1">21:50 起飛 ➔ 23:40 抵桃園</div>
+            <div class="text-[11px] text-rose-700 mt-0.5">🌙 滯留最大化！可 16:00 與濬豪同去機場或逛到 19:00</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Navigation Tabs (Days) -->
+    <section>
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <h2 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+          📌 一、最新正式行程表 & 每日路線地圖（v3.0）
+        </h2>
+        <span class="text-xs text-sky-700 bg-sky-50 border border-sky-200 px-2.5 py-1 rounded-full font-medium">
+          💡 點擊左側行程景點，右側地圖會自動放大並顯示座標與導航連結
+        </span>
+      </div>
+
+      <div class="flex gap-2 overflow-x-auto no-scrollbar pb-2 mb-4" id="dayTabs">
+        <button onclick="filterDay('all')" data-day="all" class="day-tab active shrink-0 px-4 py-2 rounded-xl text-sm font-bold bg-white text-slate-600 border border-slate-200 transition">
+          全部 5 天
+        </button>
+        <button onclick="filterDay('day1')" data-day="day1" class="day-tab shrink-0 px-4 py-2 rounded-xl text-sm font-bold bg-white text-slate-600 border border-slate-200 transition">
+          Day 1 · 12/15 海雲台會合+Club D
+        </button>
+        <button onclick="filterDay('day2')" data-day="day2" class="day-tab shrink-0 px-4 py-2 rounded-xl text-sm font-bold bg-white text-slate-600 border border-slate-200 transition">
+          Day 2 · 12/16 膠囊+機張+廣安湯飯+Spa Land
+        </button>
+        <button onclick="filterDay('day3')" data-day="day3" class="day-tab shrink-0 px-4 py-2 rounded-xl text-sm font-bold bg-white text-slate-600 border border-slate-200 transition">
+          Day 3 · 12/17 南浦札嘎其+樂天超市
+        </button>
+        <button onclick="filterDay('day4')" data-day="day4" class="day-tab shrink-0 px-4 py-2 rounded-xl text-sm font-bold bg-white text-slate-600 border border-slate-200 transition">
+          Day 4 · 12/18 💉醫美+松島+白淺灘
+        </button>
+        <button onclick="filterDay('day5')" data-day="day5" class="day-tab shrink-0 px-4 py-2 rounded-xl text-sm font-bold bg-white text-slate-600 border border-slate-200 transition">
+          Day 5 · 12/19 睡飽分批返台+田浦西面
+        </button>
+      </div>
+
+      <!-- Days Container -->
+      <div class="space-y-8" id="itineraryContainer">
+
+        <!-- ================= DAY 1 ================= -->
+        <div class="day-card bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden" data-day-card="day1">
+          <div class="bg-gradient-to-r from-sky-600 to-blue-700 px-5 py-3.5 text-white flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider bg-white/20 px-2 py-0.5 rounded">Day 1｜12/15（二）🏨 住宿定案：海雲飯店公寓</span>
+              <h3 class="text-base sm:text-lg font-bold mt-1">海雲飯店公寓全員會合 ➔ 風川滿鰻魚/錦繡河豚湯 ➔ 海雲台市場、自然島鹽麵包、燈節 & CLUB D OASIS</h3>
+            </div>
+            <span class="text-xs text-sky-100">區域：金海機場 ➔ 海雲飯店公寓 ➔ 海雲台全區步行</span>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12">
+            <!-- Left: Timeline -->
+            <div class="lg:col-span-7 divide-y divide-slate-100 p-4 sm:p-5 space-y-2">
+              <div onclick="focusSpot('day1', 0)" class="spot-row rounded-xl p-2.5 flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3 bg-sky-50/50 border border-sky-100">
+                <div class="flex items-center gap-2 shrink-0">
+                  <span class="w-6 h-6 rounded-full bg-sky-600 text-white text-xs font-bold flex items-center justify-center">1</span>
+                  <span class="w-28 text-xs font-bold text-sky-700 bg-white border border-sky-200 px-2 py-1 rounded-lg text-center">11:30 – 13:15</span>
+                </div>
+                <div class="flex-1">
+                  <div class="font-bold text-slate-800 flex items-center justify-between">
+                    <span>🏨 11:30 落地組 (4人) 直達「海雲飯店公寓」與玟諭、萱會合！</span>
+                    <span class="text-[11px] text-sky-600 font-medium">📍 地圖</span>
+                  </div>
+                  <div class="text-xs text-slate-600 mt-0.5">
+                    ・<b>玟諭</b> (12/14 19:35 到) & <b>萱</b> (12/15 06:10 到) 先在海雲台休息/放行李<br>
+                    ・<b>濬豪 (JX900)</b> 與 <b>媺璇、昱菱、秀燕 (JX310)</b> 共 4 人於 11:30 同時降落金海機場，搭計程車直達<b>「海雲飯店公寓」</b>於 13:15 全員 6 人大集合！
+                  </div>
+                </div>
+              </div>
+
+              <div onclick="focusSpot('day1', 1)" class="spot-row rounded-xl p-2.5 flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3">
+                <div class="flex items-center gap-2 shrink-0">
+                  <span class="w-6 h-6 rounded-full bg-sky-600 text-white text-xs font-bold flex items-center justify-center">2</span>
+                  <span class="w-28 text-xs font-bold text-amber-700 bg-amber-50 px-2 py-1 rounded-lg text-center">13:30 – 15:00</span>
+                </div>
+                <div class="flex-1">
+                  <div class="font-bold text-slate-800 flex items-center justify-between">
+                    <span>🍲 午餐：錦繡河豚湯（금수복국 海雲台總店）</span>
+                    <span class="text-[11px] text-sky-600 font-medium">📍 地圖</span>
+                  </div>
+                  <div class="text-xs text-slate-500 mt-0.5">✅ <b>11/15 正式定案！</b>海雲台 50 年老字號，清澈鮮甜暖胃的河豚砂鍋湯＋酥炸河豚肉，全團步行約 5 分鐘即達！</div>
+                </div>
+              </div>
+
+              <div onclick="focusSpot('day1', 2)" class="spot-row rounded-xl p-2.5 flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3">
+                <div class="flex items-center gap-2 shrink-0">
+                  <span class="w-6 h-6 rounded-full bg-sky-600 text-white text-xs font-bold flex items-center justify-center">3</span>
+                  <span class="w-28 text-xs font-bold text-sky-700 bg-sky-50 px-2 py-1 rounded-lg text-center">15:15 – 17:30</span>
+                </div>
+                <div class="flex-1">
+                  <div class="font-bold text-slate-800 flex items-center justify-between">
+                    <span>🥐 海雲台傳統市場 & 自然島鹽麵包（자연도소금빵）</span>
+                    <span class="text-[11px] text-sky-600 font-medium">📍 地圖</span>
+                  </div>
+                  <div class="text-xs text-slate-500 mt-0.5">逛海雲台市場吃糖餅、魚糕，再去尾浦排超香剛出爐的「自然島鹽麵包」</div>
+                </div>
+              </div>
+
+              <div onclick="focusSpot('day1', 3)" class="spot-row rounded-xl p-2.5 flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3">
+                <div class="flex items-center gap-2 shrink-0">
+                  <span class="w-6 h-6 rounded-full bg-sky-600 text-white text-xs font-bold flex items-center justify-center">4</span>
+                  <span class="w-28 text-xs font-bold text-amber-700 bg-amber-50 px-2 py-1 rounded-lg text-center">17:30 – 19:45</span>
+                </div>
+                <div class="flex-1">
+                  <div class="font-bold text-slate-800 flex items-center justify-between">
+                    <span>✨ 海雲台燈節 & 晚餐：大海鮑魚粥（바다예찬）</span>
+                    <span class="text-[11px] text-sky-600 font-medium">📍 地圖</span>
+                  </div>
+                  <div class="text-xs text-slate-500 mt-0.5">✅ <b>11/15 正式定案！</b>欣賞冬季沙灘浪漫燈海，晚餐吃濃郁香醇的現煮大海鮑魚粥與海鮮！</div>
+                </div>
+              </div>
+
+              <div onclick="focusSpot('day1', 4)" class="spot-row rounded-xl p-2.5 flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3">
+                <div class="flex items-center gap-2 shrink-0">
+                  <span class="w-6 h-6 rounded-full bg-sky-600 text-white text-xs font-bold flex items-center justify-center">5</span>
+                  <span class="w-28 text-xs font-bold text-sky-700 bg-sky-50 px-2 py-1 rounded-lg text-center">20:00 – 22:30</span>
+                </div>
+                <div class="flex-1">
+                  <div class="font-bold text-slate-800 flex items-center justify-between">
+                    <span>♨️ CLUB D OASIS（海雲台 LCT 絕美海景汗蒸幕）</span>
+                    <span class="text-[11px] text-sky-600 font-medium">📍 地圖</span>
+                  </div>
+                  <div class="text-xs text-slate-500 mt-0.5">就住在海雲飯店公寓，泡完海景汗蒸幕散步就能回飯店睡覺，超享受！</div>
+                </div>
+              </div>
+
+              <!-- Day 1 Transport Summary -->
+              <div class="pt-3 mt-2 border-t border-slate-200 space-y-1.5 text-xs">
+                <div class="bg-rose-50/70 border border-rose-200/80 text-rose-950 px-3 py-2 rounded-xl">
+                  <div class="font-bold">🏠 飯店 ⇄ 各景點交通明細（住宿：海雲飯店公寓）</div>
+                  <div class="text-[11px] text-slate-700 mt-0.5">
+                    ① <b>金海機場 ➔ 🏠 海雲飯店公寓</b>：計程車約 50 分鐘（單台 ₩30,000）／輕軌轉地鐵 2 號線約 70 分鐘（₩2,100）<br>
+                    ② <b>🏠 海雲飯店公寓 ➔ 餐廳／海雲台市場／鹽麵包／燈節</b>：全區位於海雲台商圈，從飯店出發與各點間皆步行 5–10 分鐘（免費）<br>
+                    ③ <b>CLUB D OASIS ➔ 🏠 回海雲飯店公寓</b>：散步回飯店約 10–12 分鐘（免費），或搭計程車起步價 3 分鐘（單台 ₩4,800、2台 ₩9,600）
+                  </div>
+                </div>
+                <div class="flex flex-wrap items-center justify-between gap-2 bg-amber-50/80 border border-amber-200/70 text-amber-950 px-3 py-2 rounded-xl">
+                  <span class="font-bold">🚕 當日計程車預估（含機場➔飯店＋飯店往返各景點｜總車程約 55 分鐘）</span>
+                  <span>單台約 <b>₩34,800（NT$830）</b>｜6人2台共 <b>₩69,600（NT$1,660）</b>・每人約 <b>₩11,600（NT$275）</b></span>
+                </div>
+                <div class="flex flex-wrap items-center justify-between gap-2 bg-sky-50/80 border border-sky-200/70 text-sky-950 px-3 py-2 rounded-xl">
+                  <span class="font-bold">🚇 當日大眾運輸預估（含機場輕軌轉地鐵至飯店＋飯店步行往返各景點｜總時間約 95 分鐘）</span>
+                  <span>每人約 <b>₩2,100（NT$50）</b>｜6人總計約 <b>₩12,600（NT$300）</b></span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right: Map -->
+            <div class="lg:col-span-5 border-t lg:border-t-0 lg:border-l border-slate-100 bg-slate-50 p-3 flex flex-col">
+              <div class="flex flex-wrap items-center justify-between gap-1 mb-2 px-1">
+                <span class="text-xs font-bold text-slate-700">🗺️ Day 1 路線圖（🏠 小屋＝飯店｜編號 1 ➔ 5）</span>
+                <div class="flex items-center gap-2">
+                  <button onclick="focusHotel('day1', 0)" class="text-[11px] bg-rose-600 text-white px-2 py-0.5 rounded-full font-bold hover:bg-rose-700">🏠 海雲飯店公寓</button>
+                  <button onclick="resetDayMap('day1')" class="text-xs text-sky-600 hover:underline font-medium">🔄 全天路線</button>
+                </div>
+              </div>
+              <div id="map-day1" class="w-full h-72 lg:h-full min-h-[280px] rounded-xl border border-slate-200 z-0"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ================= DAY 2 ================= -->
+        <div class="day-card bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden" data-day-card="day2">
+          <div class="bg-gradient-to-r from-indigo-600 to-blue-700 px-5 py-3.5 text-white flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider bg-white/20 px-2 py-0.5 rounded">Day 2｜12/16（三）🏨 住宿定案：海雲飯店公寓</span>
+              <h3 class="text-base sm:text-lg font-bold mt-1">海岸列車直達 ➔ 斜坡滑車 Luge ➔ 龍宮海鮮刀削麵 & 樂天Outlet ➔ 青沙浦膠囊列車回程 ➔ 水邊最高豬肉湯飯 & SPA LAND</h3>
+            </div>
+            <span class="text-xs text-indigo-100">區域：🏠海雲飯店 ➔ 尾浦(海岸列車) ➔ 松亭/機張奧西利亞 ➔ 尾浦 ➔ 廣安里 ➔ SPA LAND</span>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12">
+            <!-- Left: Timeline -->
+            <div class="lg:col-span-7 divide-y divide-slate-100 p-4 sm:p-5 space-y-2">
+              <div onclick="focusSpot('day2', 0)" class="spot-row rounded-xl p-2.5 flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3 bg-rose-50/40 border border-rose-100">
+                <div class="flex items-center gap-2 shrink-0">
+                  <span class="w-6 h-6 rounded-full bg-rose-600 text-white text-xs font-bold flex items-center justify-center">1</span>
+                  <span class="w-28 text-xs font-bold text-rose-700 bg-white border border-rose-200 px-2 py-1 rounded-lg text-center">09:30 – 11:30</span>
+                </div>
+                <div class="flex-1">
+                  <div class="font-bold text-slate-800 flex items-center justify-between">
+                    <span>🚋 尾浦搭「海岸列車」直達松亭 ➔ 前往 Skyline Luge 斜坡滑車</span>
+                    <span class="text-[11px] text-indigo-600 font-medium">📍 地圖</span>
+                  </div>
+                  <div class="text-xs text-slate-600 mt-0.5">
+                    🔥 <b>11/15 動線優化</b>：早上用 <b>VBP Big5</b> 免費兌換海岸列車，從尾浦直達松亭站（省時不塞車），轉計程車 5 分鐘直達 Skyline Luge 斜坡滑車競速！
+                  </div>
+                </div>
+              </div>
+
+              <div onclick="focusSpot('day2', 1)" class="spot-row rounded-xl p-2.5 flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3">
+                <div class="flex items-center gap-2 shrink-0">
+                  <span class="w-6 h-6 rounded-full bg-indigo-600 text-white text-xs font-bold flex items-center justify-center">2</span>
+                  <span class="w-28 text-xs font-bold text-amber-700 bg-amber-50 px-2 py-1 rounded-lg text-center">11:45 – 14:15</span>
+                </div>
+                <div class="flex-1">
+                  <div class="font-bold text-slate-800 flex items-center justify-between">
+                    <span>🍲 午餐：龍宮海鮮刀削麵（機張 Osiria 店）＆ 樂天 Outlet 散步逛街</span>
+                    <span class="text-[11px] text-indigo-600 font-medium">📍 地圖</span>
+                  </div>
+                  <div class="text-xs text-slate-500 mt-0.5">
+                    ✅ <b>11/15 正式定案！</b>超狂整盆現煮活章魚、鮑魚、鮮蝦與貝類刀削麵！就在斜坡滑車與樂天 Outlet 旁，吃飽順便逛 Outlet 吹冷氣消化。
+                  </div>
+                </div>
+              </div>
+
+              <div onclick="focusSpot('day2', 2)" class="spot-row rounded-xl p-2.5 flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3 bg-sky-50/50 border border-sky-150">
+                <div class="flex items-center gap-2 shrink-0">
+                  <span class="w-6 h-6 rounded-full bg-sky-600 text-white text-xs font-bold flex items-center justify-center">3</span>
+                  <span class="w-28 text-xs font-bold text-sky-800 bg-white border border-sky-200 px-2 py-1 rounded-lg text-center">15:30 – 17:00</span>
+                </div>
+                <div class="flex-1">
+                  <div class="font-bold text-slate-800 flex items-center justify-between">
+                    <span>🚟 天空膠囊列車回程（青沙浦 ➔ 尾浦・預約 16:00 搭乘，16:00～16:30）</span>
+                    <span class="text-[11px] text-sky-600 font-medium">📍 地圖</span>
+                  </div>
+                  <div class="text-xs text-slate-600 mt-0.5">
+                    ⏰ <b>11/17 (二) 07:00 準時開搶！</b>昱菱確認：預訂 <b>16:00 班次（搭乘時間 16:00～16:30）</b>，此時段正值冬日夕陽海景魔幻時刻，搭乘夢幻膠囊一路向西看金色夕陽返回海雲台尾浦！
+                  </div>
+                </div>
+              </div>
+
+              <div onclick="focusSpot('day2', 3)" class="spot-row rounded-xl p-2.5 flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3">
+                <div class="flex items-center gap-2 shrink-0">
+                  <span class="w-6 h-6 rounded-full bg-indigo-600 text-white text-xs font-bold flex items-center justify-center">4</span>
+                  <span class="w-28 text-xs font-bold text-amber-700 bg-amber-50 px-2 py-1 rounded-lg text-center">17:15 – 19:30</span>
+                </div>
+                <div class="flex-1">
+                  <div class="font-bold text-slate-800 flex items-center justify-between">
+                    <span>🍲 廣安里：晚餐「水邊最高豬肉湯飯」（廣安本館/海雲台店）＆ 廣安大橋夜景</span>
+                    <span class="text-[11px] text-indigo-600 font-medium">📍 地圖</span>
+                  </div>
+                  <div class="text-xs text-slate-500 mt-0.5">
+                    ✅ <b>11/15 正式定案！</b>全體 6 人大啖濃郁釜山第一名豬肉湯飯＋抗拉麵！吃飽看浪漫廣安大橋夜景。
+                  </div>
+                </div>
+              </div>
+
+              <div onclick="focusSpot('day2', 4)" class="spot-row rounded-xl p-2.5 flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3">
+                <div class="flex items-center gap-2 shrink-0">
+                  <span class="w-6 h-6 rounded-full bg-indigo-600 text-white text-xs font-bold flex items-center justify-center">5</span>
+                  <span class="w-28 text-xs font-bold text-indigo-700 bg-indigo-50 px-2 py-1 rounded-lg text-center">19:45 – 22:30</span>
+                </div>
+                <div class="flex-1">
+                  <div class="font-bold text-slate-800 flex items-center justify-between">
+                    <span>♨️ 釜山新世界百貨 SPA LAND 汗蒸幕</span>
+                    <span class="text-[11px] text-indigo-600 font-medium">📍 地圖</span>
+                  </div>
+                  <div class="text-xs text-slate-500 mt-0.5">使用 VBP Big5 兌換五星級 SPA LAND 汗蒸幕放鬆，泡完搭 3 站地鐵回海雲飯店公寓休息。</div>
+                </div>
+              </div>
+
+              <!-- Day 2 Transport Summary -->
+              <div class="pt-3 mt-2 border-t border-slate-200 space-y-1.5 text-xs">
+                <div class="bg-rose-50/70 border border-rose-200/80 text-rose-950 px-3 py-2 rounded-xl">
+                  <div class="font-bold">🏠 飯店 ⇄ 各景點交通明細（住宿：海雲飯店公寓）</div>
+                  <div class="text-[11px] text-slate-700 mt-0.5">
+                    ① <b>🏠 海雲飯店公寓 ➔ 尾浦站</b>：步行約 12–15 分鐘（免費）／計程車 5 分鐘（單台 ₩4,800）<br>
+                    ② <b>尾浦 ➔ 松亭 ➔ 斜坡滑車／龍宮海鮮刀削麵</b>：搭海岸列車直達松亭（VBP免費）轉計程車 5 分鐘（單台 ₩5,500）<br>
+                    ③ <b>Outlet ➔ 青沙浦膠囊 ➔ 尾浦 ➔ 廣安里 ➔ SPA LAND ➔ 🏠回海雲飯店</b>：計程車與地鐵搭配順暢（單台車資合計約 ₩38,000）
+                  </div>
+                </div>
+                <div class="flex flex-wrap items-center justify-between gap-2 bg-amber-50/80 border border-amber-200/70 text-amber-950 px-3 py-2 rounded-xl">
+                  <span class="font-bold">🚕 當日計程車預估（全日短程接駁合計｜總車程約 55 分鐘）</span>
+                  <span>單台約 <b>₩36,000（NT$855）</b>｜6人2台共 <b>₩72,000（NT$1,715）</b>・每人約 <b>₩12,000（NT$285）</b></span>
+                </div>
+                <div class="flex flex-wrap items-center justify-between gap-2 bg-indigo-50/80 border border-indigo-200/70 text-indigo-950 px-3 py-2 rounded-xl">
+                  <span class="font-bold">🚇 當日大眾運輸預估（海岸列車＋地鐵2號線回🏠飯店｜總時間約 125 分鐘）</span>
+                  <span>每人約 <b>₩4,800（NT$115）</b>｜6人總計約 <b>₩28,800（NT$685）</b></span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right: Map -->
+            <div class="lg:col-span-5 border-t lg:border-t-0 lg:border-l border-slate-100 bg-slate-50 p-3 flex flex-col">
+              <div class="flex flex-wrap items-center justify-between gap-1 mb-2 px-1">
+                <span class="text-xs font-bold text-slate-700">🗺️ Day 2 路線圖（🏠 小屋＝飯店｜編號 1 ➔ 5）</span>
+                <div class="flex items-center gap-2">
+                  <button onclick="focusHotel('day2', 0)" class="text-[11px] bg-rose-600 text-white px-2 py-0.5 rounded-full font-bold hover:bg-rose-700">🏠 海雲飯店公寓</button>
+                  <button onclick="resetDayMap('day2')" class="text-xs text-indigo-600 hover:underline font-medium">🔄 全天路線</button>
+                </div>
+              </div>
+              <div id="map-day2" class="w-full h-72 lg:h-full min-h-[280px] rounded-xl border border-slate-200 z-0"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ================= DAY 3 ================= -->
+        <div class="day-card bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden" data-day-card="day3">
+          <div class="bg-gradient-to-r from-cyan-600 to-teal-700 px-5 py-3.5 text-white flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider bg-white/20 px-2 py-0.5 rounded">Day 3｜12/17（四）🏨 換飯店日（拍板入住：松島海灘萬豪酒店）</span>
+              <h3 class="text-base sm:text-lg font-bold mt-1">海雲台退房 ➔ 松島萬豪寄行李 ➔ 新東亞8587帝王蟹 ➔ BIFF廣場、四層樓 Olive Young、罐頭夜市 & 樂天超市</h3>
+            </div>
+            <span class="text-xs text-cyan-100">區域：🏠海雲台退房 ➔ 🏠松島海灘萬豪放行李 ➔ 南浦洞/札嘎其/樂天超市 ➔ 🏠回松島萬豪</span>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12">
+            <!-- Left: Timeline -->
+            <div class="lg:col-span-7 divide-y divide-slate-100 p-4 sm:p-5 space-y-2">
+              <div onclick="focusSpot('day3', 0)" class="spot-row rounded-xl p-2.5 flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3">
+                <div class="flex items-center gap-2 shrink-0">
+                  <span class="w-6 h-6 rounded-full bg-teal-600 text-white text-xs font-bold flex items-center justify-center">1</span>
+                  <span class="w-28 text-xs font-bold text-amber-700 bg-amber-50 px-2 py-1 rounded-lg text-center">10:30 – 13:30</span>
+                </div>
+                <div class="flex-1">
+                  <div class="font-bold text-slate-800 flex items-center justify-between">
+                    <span>🦀 海雲台退房放行李 ➔ 札嘎其＆新東亞水產市場（午餐：帝王蟹 8587 號）</span>
+                    <span class="text-[11px] text-teal-600 font-medium">📍 地圖</span>
+                  </div>
+                  <div class="text-xs text-slate-500 mt-0.5">
+                    ✅ <b>11/15 正式定案！</b>海雲飯店退房搭車先至「松島萬豪」寄行李，隨後前往新東亞市場大啖 8587 號現撈帝王蟹＋蟹膏炒飯！
+                  </div>
+                </div>
+              </div>
+
+              <div onclick="focusSpot('day3', 1)" class="spot-row rounded-xl p-2.5 flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3">
+                <div class="flex items-center gap-2 shrink-0">
+                  <span class="w-6 h-6 rounded-full bg-teal-600 text-white text-xs font-bold flex items-center justify-center">2</span>
+                  <span class="w-28 text-xs font-bold text-teal-700 bg-teal-50 px-2 py-1 rounded-lg text-center">13:30 – 16:30</span>
+                </div>
+                <div class="flex-1">
+                  <div class="font-bold text-slate-800 flex items-center justify-between">
+                    <span>🛍️ 南浦洞 BIFF 廣場（吃糖餅）& Olive Young 南浦店（四層樓旗艦店）</span>
+                    <span class="text-[11px] text-teal-600 font-medium">📍 地圖</span>
+                  </div>
+                  <div class="text-xs text-slate-500 mt-0.5">吃元祖黑糖堅果糖餅，再逛超好買的四層樓 Olive Young 南浦旗艦店與光復路商圈</div>
+                </div>
+              </div>
+
+              <div onclick="focusSpot('day3', 2)" class="spot-row rounded-xl p-2.5 flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3">
+                <div class="flex items-center gap-2 shrink-0">
+                  <span class="w-6 h-6 rounded-full bg-teal-600 text-white text-xs font-bold flex items-center justify-center">3</span>
+                  <span class="w-28 text-xs font-bold text-amber-700 bg-amber-50 px-2 py-1 rounded-lg text-center">16:45 – 18:45</span>
+                </div>
+                <div class="flex-1">
+                  <div class="font-bold text-slate-800 flex items-center justify-between">
+                    <span>🐙 富平罐頭夜市 & 晚餐：螞蟻家辣炒章魚 或 元祖首爾人蔘雞湯</span>
+                    <span class="text-[11px] text-teal-600 font-medium">📍 地圖</span>
+                  </div>
+                  <div class="text-xs text-slate-500 mt-0.5">逛富平罐頭夜市小吃，晚餐吃釜山必吃「螞蟻家辣炒章牛蝦」或暖呼呼「元祖首爾人蔘雞湯」</div>
+                </div>
+              </div>
+
+              <div onclick="focusSpot('day3', 3)" class="spot-row rounded-xl p-2.5 flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3">
+                <div class="flex items-center gap-2 shrink-0">
+                  <span class="w-6 h-6 rounded-full bg-teal-600 text-white text-xs font-bold flex items-center justify-center">4</span>
+                  <span class="w-28 text-xs font-bold text-teal-700 bg-teal-50 px-2 py-1 rounded-lg text-center">18:45 – 20:15</span>
+                </div>
+                <div class="flex-1">
+                  <div class="font-bold text-slate-800 flex items-center justify-between">
+                    <span>🎄 光復洞聖誕樹燈節 & 釜山塔（鑽石塔）</span>
+                    <span class="text-[11px] text-teal-600 font-medium">📍 地圖</span>
+                  </div>
+                  <div class="text-xs text-slate-500 mt-0.5">漫步光復路璀璨聖誕燈飾街景，搭手扶梯上龍頭山公園看釜山鑽石塔夜景</div>
+                </div>
+              </div>
+
+              <div onclick="focusSpot('day3', 4)" class="spot-row rounded-xl p-2.5 flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3">
+                <div class="flex items-center gap-2 shrink-0">
+                  <span class="w-6 h-6 rounded-full bg-teal-600 text-white text-xs font-bold flex items-center justify-center">5</span>
+                  <span class="w-28 text-xs font-bold text-teal-700 bg-teal-50 px-2 py-1 rounded-lg text-center">20:15 – 22:00</span>
+                </div>
+                <div class="flex-1">
+                  <div class="font-bold text-slate-800 flex items-center justify-between">
+                    <span>🛒 樂天超市 光復店（Lotte Mart 伴手禮大採買）➔ 🏠 松島萬豪 Check-in</span>
+                    <span class="text-[11px] text-teal-600 font-medium">📍 地圖</span>
+                  </div>
+                  <div class="text-xs text-slate-500 mt-0.5">⚠️ <b>台中組 4 人必買提醒</b>：今晚樂天超市一次買齊！結束後搭計程車 10–12 分鐘直達松島萬豪，窗外即是整片松島海灘夜景！</div>
+                </div>
+              </div>
+
+              <!-- Day 3 Transport Summary -->
+              <div class="pt-3 mt-2 border-t border-slate-200 space-y-1.5 text-xs">
+                <div class="bg-teal-50/70 border border-teal-200/80 text-teal-950 px-3 py-2 rounded-xl">
+                  <div class="font-bold">🏠 飯店 ⇄ 各景點交通明細（拍板入住：松島海灘萬豪酒店）</div>
+                  <div class="text-[11px] text-slate-700 mt-0.5">
+                    ① <b>🏠 海雲飯店退房 ➔ 🏠 松島萬豪寄行李</b>：計程車約 40 分鐘（單台 ₩28,000）<br>
+                    ② <b>🏠 松島萬豪 ⇄ 南浦洞／札嘎其／樂天超市（往返各 1 趟）</b>：單趟約 10–12 分鐘（單台 ₩7,000×2 趟＝₩14,000）<br>
+                    ③ <b>南浦洞商圈內（新東亞➔BIFF➔罐頭夜市➔光復洞➔樂天超市）</b>：全程緊鄰步行可達（免費）
+                  </div>
+                </div>
+                <div class="flex flex-wrap items-center justify-between gap-2 bg-amber-50/80 border border-amber-200/70 text-amber-950 px-3 py-2 rounded-xl">
+                  <span class="font-bold">🚕 當日計程車預估（含海雲台換飯店＋松島往返南浦洞｜總車程約 65 分鐘）</span>
+                  <span>單台約 <b>₩42,000（NT$1,000）</b>｜6人2台共 <b>₩84,000（NT$2,000）</b>・每人約 <b>₩14,000（NT$335）</b></span>
+                </div>
+                <div class="flex flex-wrap items-center justify-between gap-2 bg-teal-50/80 border border-teal-200/70 text-teal-950 px-3 py-2 rounded-xl">
+                  <span class="font-bold">🚇 當日大眾運輸預估（地鐵 2 號線轉 1 號線轉公車至松島｜總時間約 95 分鐘）</span>
+                  <span>每人約 <b>₩4,200（NT$100）</b>｜6人總計約 <b>₩25,200（NT$600）</b></span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right: Map -->
+            <div class="lg:col-span-5 border-t lg:border-t-0 lg:border-l border-slate-100 bg-slate-50 p-3 flex flex-col">
+              <div class="flex flex-wrap items-center justify-between gap-1 mb-2 px-1">
+                <span class="text-xs font-bold text-slate-700">🗺️ Day 3 路線圖（🏠 小屋＝飯店）</span>
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <button onclick="focusHotel('day3', 0)" class="text-[10px] bg-slate-600 text-white px-2 py-0.5 rounded-full font-bold hover:bg-slate-700">🏠 海雲退房</button>
+                  <button onclick="focusHotel('day3', 1)" class="text-[10px] bg-sky-600 text-white px-2 py-0.5 rounded-full font-bold hover:bg-sky-700">🏠 松島萬豪(定案)</button>
+                  <button onclick="resetDayMap('day3')" class="text-xs text-teal-600 hover:underline font-medium">🔄 全天路線</button>
+                </div>
+              </div>
+              <div id="map-day3" class="w-full h-72 lg:h-full min-h-[280px] rounded-xl border border-slate-200 z-0"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ================= DAY 4 ================= -->
+        <div class="day-card bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden" data-day-card="day4">
+          <div class="bg-gradient-to-r from-pink-600 via-rose-600 to-purple-700 px-5 py-3.5 text-white flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider bg-white/20 px-2 py-0.5 rounded">Day 4｜12/18（五）🏨 住松島海灘萬豪｜動線全新拍板！</span>
+              <h3 class="text-base sm:text-lg font-bold mt-1">松島海上纜車 ➔ 南浦洞烤肉午餐 ➔ 南浦洞醫美 ➔ 影島白淺灘夕陽 ➔ 明星一隻雞晚餐</h3>
+            </div>
+            <span class="text-xs text-pink-100">區域：🏠松島萬豪 ➔ 松島纜車 ➔ 南浦烤肉 ➔ 南浦醫美 ➔ 影島白淺灘 ➔ 影島一隻雞 ➔ 🏠回松島萬豪</span>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12">
+            <!-- Left: Timeline -->
+            <div class="lg:col-span-7 divide-y divide-slate-100 p-4 sm:p-5 space-y-2">
+              <div onclick="focusSpot('day4', 0)" class="spot-row rounded-xl p-2.5 flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3 bg-purple-50/50 border border-purple-150">
+                <div class="flex items-center gap-2 shrink-0">
+                  <span class="w-6 h-6 rounded-full bg-purple-600 text-white text-xs font-bold flex items-center justify-center">1</span>
+                  <span class="w-28 text-xs font-bold text-purple-700 bg-white border border-purple-200 px-2 py-1 rounded-lg text-center">09:30 – 11:30</span>
+                </div>
+                <div class="flex-1">
+                  <div class="font-bold text-slate-800 flex items-center justify-between">
+                    <span>🚠 松島灣纜車站（松島海上纜車水晶車廂 ＋ 龍宮雲橋）</span>
+                    <span class="text-[11px] text-purple-600 font-medium">📍 地圖</span>
+                  </div>
+                  <div class="text-xs text-slate-600 mt-0.5">
+                    ✅ <b>全新順序第一站！</b>從「🏠松島萬豪」下樓步行 3 分鐘即達纜車站！早上吹海風看清澈海灣，持 <b>VBP Big5</b> 免費換水晶車廂來回，登龍宮雲橋俯瞰絕美海景。
+                  </div>
+                </div>
+              </div>
+
+              <div onclick="focusSpot('day4', 1)" class="spot-row rounded-xl p-2.5 flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3 bg-amber-50/40 border border-amber-100">
+                <div class="flex items-center gap-2 shrink-0">
+                  <span class="w-6 h-6 rounded-full bg-amber-600 text-white text-xs font-bold flex items-center justify-center">2</span>
+                  <span class="w-28 text-xs font-bold text-amber-700 bg-white border border-amber-200 px-2 py-1 rounded-lg text-center">11:45 – 13:15</span>
+                </div>
+                <div class="flex-1">
+                  <div class="font-bold text-slate-800 flex items-center justify-between">
+                    <span>🥩 午餐：南浦洞韓式烤肉（烤肉的男子南浦店 / 味贊王 / 南浦韓牛）</span>
+                    <span class="text-[11px] text-amber-600 font-medium">📍 地圖</span>
+                  </div>
+                  <div class="text-xs text-slate-600 mt-0.5">
+                    ✅ <b>烤肉移到中午吃！</b>搭車 10 分鐘至南浦洞商圈，在打醫美前先大口吃香噴噴的烤五花肉／韓牛，飽足精神迎接下午的變美行程！
+                  </div>
+                </div>
+              </div>
+
+              <div onclick="focusSpot('day4', 2)" class="spot-row rounded-xl p-2.5 flex flex-col sm:flex-row sm:items-start gap-2 sm:gap-3 bg-rose-50/50 border border-rose-100">
+                <div class="flex items-center gap-2 shrink-0 mt-0.5">
+                  <span class="w-6 h-6 rounded-full bg-rose-600 text-white text-xs font-bold flex items-center justify-center">3</span>
+                  <span class="w-28 text-xs font-bold text-rose-700 bg-white border border-rose-200 px-2 py-1 rounded-lg text-center">13:30 – 15:30</span>
+                </div>
+                <div class="flex-1">
+                  <div class="font-bold text-rose-900 flex items-center justify-between">
+                    <span>💉 南浦洞醫美診所（JRYN / V&S / 本思 預約施作）</span>
+                    <span class="text-[11px] text-rose-600 font-medium">📍 地圖</span>
+                  </div>
+                  <div class="text-xs text-slate-600 mt-0.5">
+                    ✅ <b>吃飽正好打醫美！</b>就在南浦洞光復路商圈，步行即達診所。施作 5 步驟套餐（水飛梭➔超微波消雙下巴➔微針➔外泌體導入➔肉毒），不施作者可逛光復路與百貨。
+                  </div>
+                </div>
+              </div>
+
+              <div onclick="focusSpot('day4', 3)" class="spot-row rounded-xl p-2.5 flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3">
+                <div class="flex items-center gap-2 shrink-0">
+                  <span class="w-6 h-6 rounded-full bg-purple-600 text-white text-xs font-bold flex items-center justify-center">4</span>
+                  <span class="w-28 text-xs font-bold text-purple-700 bg-purple-50 px-2 py-1 rounded-lg text-center">15:45 – 17:30</span>
+                </div>
+                <div class="flex-1">
+                  <div class="font-bold text-slate-800 flex items-center justify-between">
+                    <span>☕ 影島 白淺灘文化村（海景懸崖咖啡廳看浪漫日落）</span>
+                    <span class="text-[11px] text-purple-600 font-medium">📍 地圖</span>
+                  </div>
+                  <div class="text-xs text-slate-500 mt-0.5">
+                    南浦洞搭車 12 分鐘直達白淺灘！找間懸崖景觀咖啡廳吹海風看海，剛好趕上釜山冬日約 17:15 的金色夕陽與海面波光。
+                  </div>
+                </div>
+              </div>
+
+              <div onclick="focusSpot('day4', 4)" class="spot-row rounded-xl p-2.5 flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3 bg-teal-50/50 border border-teal-150">
+                <div class="flex items-center gap-2 shrink-0">
+                  <span class="w-6 h-6 rounded-full bg-teal-600 text-white text-xs font-bold flex items-center justify-center">5</span>
+                  <span class="w-28 text-xs font-bold text-teal-800 bg-white border border-teal-200 px-2 py-1 rounded-lg text-center">18:00 – 20:30</span>
+                </div>
+                <div class="flex-1">
+                  <div class="font-bold text-slate-800 flex items-center justify-between">
+                    <span>🍲 晚餐：明星一隻雞（影島分店 명성닭한마리）➔ 🏠 松島萬豪</span>
+                    <span class="text-[11px] text-teal-600 font-medium">📍 地圖</span>
+                  </div>
+                  <div class="text-xs text-slate-500 mt-0.5">
+                    ✅ <b>白淺灘直接順吃影島一隻雞！</b>看完夕陽從白淺灘搭車 8 分鐘抵達影島明星一隻雞，醫美術後吃熱呼呼清淡雞湯＋刀切麵最暖胃修護！吃飽搭車 12 分鐘回松島萬豪看海景夜景泡澡。
+                  </div>
+                </div>
+              </div>
+
+              <!-- Day 4 Transport Summary -->
+              <div class="pt-3 mt-2 border-t border-slate-200 space-y-1.5 text-xs">
+                <div class="bg-rose-50/70 border border-rose-200/80 text-rose-950 px-3 py-2 rounded-xl">
+                  <div class="font-bold">🏠 飯店 ⇄ 各景點交通明細（住宿：松島海灘萬豪酒店）</div>
+                  <div class="text-[11px] text-slate-700 mt-0.5">
+                    ① <b>🏠 松島萬豪 ➔ 松島海上纜車</b>：下樓步行 3 分鐘即達（免費）<br>
+                    ② <b>松島 ➔ 南浦洞午餐烤肉 ➔ 醫美診所</b>：計程車約 10 分鐘（單台 ₩7,000），南浦商圈內步行<br>
+                    ③ <b>南浦醫美 ➔ 影島白淺灘 ➔ 影島明星一隻雞 ➔ 🏠回松島萬豪</b>：短程接駁皆在 8–12 分鐘內（單台車資合計約 ₩24,000）
+                  </div>
+                </div>
+                <div class="flex flex-wrap items-center justify-between gap-2 bg-amber-50/80 border border-amber-200/70 text-amber-950 px-3 py-2 rounded-xl">
+                  <span class="font-bold">🚕 當日計程車預估（全日 4 段短程接駁合計｜總車程約 45 分鐘）</span>
+                  <span>單台約 <b>₩31,000（NT$740）</b>｜6人2台共 <b>₩62,000（NT$1,480）</b>・每人約 <b>₩10,300（NT$245）</b></span>
+                </div>
+                <div class="flex flex-wrap items-center justify-between gap-2 bg-purple-50/80 border border-purple-200/70 text-purple-950 px-3 py-2 rounded-xl">
+                  <span class="font-bold">🚌 當日大眾運輸預估（市區公車轉乘｜總時間約 85 分鐘）</span>
+                  <span>每人約 <b>₩3,600（NT$86）</b>｜6人總計約 <b>₩21,600（NT$515）</b></span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right: Map -->
+            <div class="lg:col-span-5 border-t lg:border-t-0 lg:border-l border-slate-100 bg-slate-50 p-3 flex flex-col">
+              <div class="flex flex-wrap items-center justify-between gap-1 mb-2 px-1">
+                <span class="text-xs font-bold text-slate-700">🗺️ Day 4 路線圖（🏠 小屋＝飯店｜編號 1 ➔ 5）</span>
+                <div class="flex items-center gap-2">
+                  <button onclick="focusHotel('day4', 0)" class="text-[11px] bg-sky-600 text-white px-2 py-0.5 rounded-full font-bold hover:bg-sky-700">🏠 松島萬豪(定案)</button>
+                  <button onclick="resetDayMap('day4')" class="text-xs text-purple-600 hover:underline font-medium">🔄 全天路線</button>
+                </div>
+              </div>
+              <div id="map-day4" class="w-full h-72 lg:h-full min-h-[280px] rounded-xl border border-slate-200 z-0"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ================= DAY 5 ================= -->
+        <div class="day-card bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden" data-day-card="day5">
+          <div class="bg-gradient-to-r from-emerald-600 to-teal-700 px-5 py-3.5 text-white flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider bg-white/20 px-2 py-0.5 rounded">Day 5｜12/19（六）睡飽退房 & 4 班機分批返台日</span>
+              <h3 class="text-base sm:text-lg font-bold mt-1">台中組 4 人睡飽搭早午班機 (JX311 / LJ585) ➔ 桃園組 2 人 (濬豪 & 萱) 悠閒逛田浦咖啡街＆西面 Mall</h3>
+            </div>
+            <span class="text-xs text-emerald-100">區域：🏠飯店退房 ➔ 金海機場 / 田浦咖啡街 & 西面地下街</span>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12">
+            <!-- Left: Timeline -->
+            <div class="lg:col-span-7 divide-y divide-slate-100 p-4 sm:p-5 space-y-2">
+              <div onclick="focusSpot('day5', 3)" class="spot-row rounded-xl p-2.5 flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3 bg-indigo-50/60 border border-indigo-200">
+                <div class="flex items-center gap-2 shrink-0">
+                  <span class="w-6 h-6 rounded-full bg-indigo-600 text-white text-xs font-bold flex items-center justify-center">1</span>
+                  <span class="w-28 text-xs font-bold text-indigo-800 bg-white border border-indigo-200 px-2 py-1 rounded-lg text-center">09:15 – 14:00</span>
+                </div>
+                <div class="flex-1">
+                  <div class="font-bold text-indigo-950 flex items-center justify-between">
+                    <span>✈️ 【台中組 4 人】睡飽退房直達金海機場（JX311 12:30 起飛 / LJ585 14:00 起飛）</span>
+                    <span class="text-[11px] text-indigo-600 font-medium">📍 地圖</span>
+                  </div>
+                  <div class="text-xs text-slate-600 mt-0.5">
+                    ・因為豬肉湯飯已移至 Day 2，今天早上<b>不用早起趕早餐</b>，睡飽整理行李即可！<br>
+                    ・<b>媺璇、昱菱、秀燕 (JX311｜12:30 起飛)</b>：09:15 從飯店搭計程車前往金海機場<br>
+                    ・<b>玟諭 (LJ585｜14:00 起飛)</b>：可於 09:15 一起去機場逛免稅店，或睡更飽於 10:45 再從飯店出發去機場！
+                  </div>
+                </div>
+              </div>
+
+              <div onclick="focusSpot('day5', 0)" class="spot-row rounded-xl p-2.5 flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3">
+                <div class="flex items-center gap-2 shrink-0">
+                  <span class="w-6 h-6 rounded-full bg-emerald-600 text-white text-xs font-bold flex items-center justify-center">2</span>
+                  <span class="w-28 text-xs font-bold text-emerald-700 bg-emerald-50 px-2 py-1 rounded-lg text-center">10:30 – 13:00</span>
+                </div>
+                <div class="flex-1">
+                  <div class="font-bold text-slate-800 flex items-center justify-between">
+                    <span>☕ 【桃園組 2 人：濬豪 & 萱】田浦咖啡街（전포카페거리）</span>
+                    <span class="text-[11px] text-emerald-600 font-medium">📍 地圖</span>
+                  </div>
+                  <div class="text-xs text-slate-500 mt-0.5">送走台中組後，晚班機的濬豪與萱悠閒逛田浦咖啡街吃早午餐、甜點與手沖咖啡</div>
+                </div>
+              </div>
+
+              <div onclick="focusSpot('day5', 1)" class="spot-row rounded-xl p-2.5 flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3">
+                <div class="flex items-center gap-2 shrink-0">
+                  <span class="w-6 h-6 rounded-full bg-emerald-600 text-white text-xs font-bold flex items-center justify-center">3</span>
+                  <span class="w-28 text-xs font-bold text-emerald-700 bg-emerald-50 px-2 py-1 rounded-lg text-center">13:00 – 15:45</span>
+                </div>
+                <div class="flex-1">
+                  <div class="font-bold text-slate-800 flex items-center justify-between">
+                    <span>🛍️ 【桃園組 2 人：濬豪 & 萱】西面地下道街 - 西面 Mall & 樂天百貨</span>
+                    <span class="text-[11px] text-emerald-600 font-medium">📍 地圖</span>
+                  </div>
+                  <div class="text-xs text-slate-500 mt-0.5">最後衝刺逛西面地下街 Mall 與免稅店採買</div>
+                </div>
+              </div>
+
+              <div onclick="focusSpot('day5', 3)" class="spot-row rounded-xl p-2.5 flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3">
+                <div class="flex items-center gap-2 shrink-0">
+                  <span class="w-6 h-6 rounded-full bg-emerald-600 text-white text-xs font-bold flex items-center justify-center">4</span>
+                  <span class="w-28 text-xs font-bold text-emerald-700 bg-emerald-50 px-2 py-1 rounded-lg text-center">16:00 – 21:50</span>
+                </div>
+                <div class="flex-1">
+                  <div class="font-bold text-slate-800 flex items-center justify-between">
+                    <span>✈️ 【桃園組 2 人】前往金海機場（濬豪 BR163 18:55 起飛 / 萱 LJ577 21:50 起飛）</span>
+                    <span class="text-[11px] text-emerald-600 font-medium">📍 地圖</span>
+                  </div>
+                  <div class="text-xs text-slate-500 mt-0.5">
+                    ・<b>濬豪 (BR163｜18:55 起飛)</b>：16:00 搭車前往金海機場<br>
+                    ・<b>萱 (LJ577｜21:50 起飛)</b>：可於 16:00 與濬豪共乘計程車去機場逛免稅店，或在西面待到 18:45 再去機場！
+                  </div>
+                </div>
+              </div>
+
+              <!-- Day 5 Transport Summary -->
+              <div class="pt-3 mt-2 border-t border-slate-200 space-y-1.5 text-xs">
+                <div class="bg-emerald-50/70 border border-emerald-200/80 text-emerald-950 px-3 py-2 rounded-xl">
+                  <div class="font-bold">🏠 飯店 ⇄ 景點與金海機場交通明細（拍板入住：松島海灘萬豪酒店）</div>
+                  <div class="text-[11px] text-slate-700 mt-0.5">
+                    ① <b>台中組 4 人（🏠 松島萬豪 ➔ 金海機場）</b>：09:15 搭計程車出發，車程約 30–35 分鐘（單台 ₩22,000）直達機場<br>
+                    ② <b>桃園組 2 人（🏠 松島萬豪 ➔ 西面/田浦 ➔ 金海機場）</b>：搭計程車至西面寄放行李（約 20–25 分鐘，₩14,000），下午再從西面搭車去機場（約 25 分鐘，₩16,000）
+                  </div>
+                </div>
+                <div class="flex flex-wrap items-center justify-between gap-2 bg-amber-50/80 border border-amber-200/70 text-amber-950 px-3 py-2 rounded-xl">
+                  <span class="font-bold">🚕 當日計程車預估（含松島萬豪分批前往機場＋西面接駁｜單趟約 25–35 分鐘）</span>
+                  <span>單台約 <b>₩16,000~22,000（NT$380~525）</b>｜全團車資合計約 <b>₩58,000（NT$1,380）</b>・每人約 <b>₩9,600（NT$230）</b></span>
+                </div>
+                <div class="flex flex-wrap items-center justify-between gap-2 bg-emerald-50/80 border border-emerald-200/70 text-emerald-950 px-3 py-2 rounded-xl">
+                  <span class="font-bold">🚇 當日大眾運輸預估（公車轉地鐵轉金海輕軌｜單趟約 60 分鐘）</span>
+                  <span>每人約 <b>₩2,600（NT$62）</b>｜6人總計約 <b>₩15,600（NT$370）</b></span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right: Map -->
+            <div class="lg:col-span-5 border-t lg:border-t-0 lg:border-l border-slate-100 bg-slate-50 p-3 flex flex-col">
+              <div class="flex flex-wrap items-center justify-between gap-1 mb-2 px-1">
+                <span class="text-xs font-bold text-slate-700">🗺️ Day 5 路線圖（🏠 小屋＝飯店）</span>
+                <div class="flex items-center gap-2">
+                  <button onclick="focusHotel('day5', 0)" class="text-[11px] bg-sky-600 text-white px-2 py-0.5 rounded-full font-bold hover:bg-sky-700">🏠 松島萬豪(定案)</button>
+                  <button onclick="resetDayMap('day5')" class="text-xs text-emerald-600 hover:underline font-medium">🔄 全天路線</button>
+                </div>
+              </div>
+              <div id="map-day5" class="w-full h-72 lg:h-full min-h-[280px] rounded-xl border border-slate-200 z-0"></div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- Section 2: Confirmed Decisions & Voting Pool -->
+    <section class="bg-amber-50/70 border border-amber-200 rounded-2xl p-5 sm:p-6">
+      <div class="flex items-center justify-between flex-wrap gap-2 mb-4">
+        <div>
+          <h2 class="text-lg font-bold text-amber-900 flex items-center gap-2">
+            🗳️ 二、11/15 最新定案與票券確認
+          </h2>
+          <p class="text-xs text-amber-700 mt-0.5">
+            住宿與餐廳已全部拍板定案！以下為最新確定的住宿與票券配置：
+          </p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <!-- Card 1: Nights 3 & 4 Hotel (Confirmed!) -->
+        <div class="bg-white rounded-xl p-4 border border-emerald-300 shadow-sm flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-emerald-700 uppercase">定案住宿｜第 3、4 晚（12/17–12/18）</span>
+              <span class="text-xs bg-emerald-100 text-emerald-800 font-bold px-2 py-0.5 rounded-full">✅ 拍板</span>
+            </div>
+            <h3 class="font-bold text-slate-800 text-base mt-1">🏨 釜山松島海灘萬豪酒店 (Fairfield Songdo Beach)</h3>
+            <ul class="text-xs text-slate-600 space-y-2 mt-3">
+              <li class="p-3 rounded-lg bg-sky-50 border border-sky-200 text-sky-950">
+                <b>🌊 拍板原因（全海景＋南浦醫美動線超順）</b>：<br>
+                ・<b>一線海景</b>：國際連鎖萬豪品牌，全落地窗第一排松島海灘！<br>
+                ・<b>神級動線</b>：Day 3 逛南浦洞車程 10 分鐘；Day 4 <b>松島纜車就在飯店旁，南浦烤肉、南浦醫美、白淺灘夕陽與影島一隻雞全在 10–12 分鐘車程內</b>！
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Card 2: Pass & Ticket Decision (Confirmed!) -->
+        <div class="bg-white rounded-xl p-4 border border-indigo-300 shadow-sm flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-indigo-700 uppercase">票券配置｜釜山通行證 (VBP) 方案</span>
+              <span class="text-xs bg-indigo-100 text-indigo-800 font-bold px-2 py-0.5 rounded-full">✅ 拍板</span>
+            </div>
+            <h3 class="font-bold text-slate-800 text-base mt-1">🎟️ 購買 VBP Big 5 ＋ 汗蒸幕 ＋ 膠囊列車</h3>
+            <ul class="text-xs text-slate-600 space-y-2 mt-3">
+              <li class="p-3 rounded-lg bg-indigo-50 border border-indigo-200 text-indigo-950">
+                <b>🎯 昱菱與萱拍板：Big 5 方案計次不計時（180天內用完），玩得最從容！</b><br>
+                ・<b>已抵用項目</b>：① 藍線公園海岸列車、② Skyline Luge 斜坡滑車、③ 松島海上纜車 (水晶車廂)、④ SPA LAND 汗蒸幕、⑤ 龍宮雲橋／禮品兌換<br>
+                ・<b>膠囊列車預訂</b>：鎖定 <b>12/16 16:00 班次 (青沙浦➔尾浦)</b>，<b>11/17 (二) 07:00 準時搶票</b>！
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Card 3: Nampo Aesthetic Clinics Comparison -->
+        <div class="bg-white rounded-xl p-4 border border-rose-300 shadow-sm flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-rose-700 uppercase">醫美診所推薦｜南浦洞三選一</span>
+              <span class="text-xs bg-rose-100 text-rose-800 font-bold px-2 py-0.5 rounded-full">📋 候選清單</span>
+            </div>
+            <h3 class="font-bold text-slate-800 text-base mt-1">💉 南浦洞熱門醫美診所評比</h3>
+            <ul class="text-xs text-slate-600 space-y-2 mt-3">
+              <li class="p-2.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-950">
+                <b>1. JRYN 診所 (南浦店)</b><br>
+                ・特色：連鎖透明定價、中英韓溝通友善、流水線效率極高、退稅便利。<br>
+                ・官網：<a href="https://nampo.jryn.co.kr/" target="_blank" class="text-rose-600 underline font-semibold">nampo.jryn.co.kr</a>
+              </li>
+              <li class="p-2.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-950">
+                <b>2. V&S 診所 (南浦店)</b><br>
+                ・特色：群組成員指名、環境現代舒適、超微波與微針導入儀器齊全。<br>
+                ・官網：<a href="https://nampo.vandsclinics.com/" target="_blank" class="text-rose-600 underline font-semibold">nampo.vandsclinics.com</a>
+              </li>
+              <li class="p-2.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-950">
+                <b>3. 本思 / Muse / BS (南浦店)</b><br>
+                ・特色：老牌高人氣平價醫美、水飛梭＋肉毒促銷常態活動多。<br>
+                ・官網：<a href="https://geniusclinic.co.kr/" target="_blank" class="text-rose-600 underline font-semibold">geniusclinic.co.kr</a>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3: Changelog -->
+    <section class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-sm">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <h2 class="text-base font-bold text-slate-800">📝 三、LINE 群組討論摘要與版本紀錄</h2>
+        <span class="text-xs font-mono bg-slate-100 text-slate-600 px-2.5 py-1 rounded">
+          讀取斷點 Watermark：2026/11/15 22:06 (明星一隻雞改影島分店)
+        </span>
+      </div>
+      <div class="space-y-2.5 text-xs text-slate-600">
+        <div class="flex flex-col sm:flex-row sm:items-start gap-1 sm:gap-3 p-3 rounded-lg bg-emerald-50/80 border border-emerald-200">
+          <span class="font-bold text-emerald-900 shrink-0">v3.5（11/15 最新定案）</span>
+          <div class="space-y-1">
+            <div><b>匯入 11/01 ～ 11/15 LINE 群組最新定案紀錄：</b></div>
+            <ul class="list-disc list-inside space-y-0.5 text-slate-700">
+              <li><b>住宿正式拍板</b>：第 3、4 晚確定入住 <b>「釜山松島海灘萬豪酒店 (Fairfield Songdo Beach)」</b>！全團前兩晚海雲台、後兩晚松島海灘。</li>
+              <li><b>票券定案</b>：確定購買 <b>Visit Busan Pass Big 5 方案</b>（計次不計時），搭配 1 次汗蒸幕與天空膠囊列車。</li>
+              <li><b>Day 1 美食定案</b>：午餐定案 <b>錦繡河豚湯 (海雲台總店)</b>；晚餐定案 <b>大海鮑魚粥</b>。</li>
+              <li><b>Day 2 動線大升級</b>：取消機張市場，早上搭海岸列車直達松亭站轉滑坡車 Luge，午餐吃 <b>龍宮海鮮刀削麵 (機張 Osiria 店)</b> 並逛 Outlet，下午 14:30～15:00 搭 <b>天空膠囊列車回程 (青沙浦➔尾浦)</b> 看海景，晚餐 <b>水邊最高豬肉湯飯</b> ＋ SPA LAND。</li>
+              <li><b>Day 3 帝王蟹定案</b>：午餐於南浦洞 <b>新東亞水產市場 8587 號</b> 吃帝王蟹！</li>
+              <li><b>Day 4 醫美改點</b>：醫美改至 <b>南浦洞 V&S 診所</b>；午餐改吃 <b>明星一隻雞影島分店</b>；下午搭松島纜車水晶車廂＋白淺灘夕陽咖啡；晚餐在 <b>南浦洞吃烤肉</b>。</li>
+            </ul>
+          </div>
+        </div>
+        <div class="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-3 p-2.5 rounded-lg bg-slate-50">
+          <span class="font-bold text-slate-700 shrink-0">v3.0（11/01）</span>
+          <span>補齊 6 人 4 組航班、確認第 6 人為秀燕、海雲飯店公寓定案、刪除甘川洞。</span>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    const itineraryMapData = {
+      day1: {
+        color: '#0284c7',
+        hotels: [
+          {
+            shortLabel: '🏠 海雲飯店',
+            name: '海雲飯店公寓 (第1、2晚定案住宿)',
+            badge: '定案住宿｜12/15–12/16',
+            color: '#e11d48',
+            lat: 35.1615,
+            lng: 129.1622,
+            desc: '🚕 金海機場➔飯店約50分(單台₩30,000)；海雲台各景點＆Club D Oasis皆可步行往返(10分內)！'
+          }
+        ],
+        spots: [
+          { num: 1, name: '海雲飯店公寓 (13:15 全員 6 人會合點)', time: '11:30 – 13:15', lat: 35.1615, lng: 129.1622, desc: '玟諭(12/14到)與萱(06:10到)先入住休息，11:30落地4人直達會合！' },
+          { num: 2, name: '錦繡河豚湯 (海雲台總店)', time: '13:30 – 15:00', lat: 35.1624, lng: 129.1643, desc: '✅ 11/15 定案午餐！由飯店步行5分鐘，熱騰騰鮮美河豚砂鍋湯' },
+          { num: 3, name: '自然島鹽麵包 & 海雲台傳統市場', time: '15:15 – 17:30', lat: 35.1585, lng: 129.1691, desc: '必買剛出爐自然島鹽可頌＋逛海雲台傳統市場' },
+          { num: 4, name: '大海鮑魚粥 (海雲台) & 海雲台燈節', time: '17:30 – 19:45', lat: 35.1587, lng: 129.1604, desc: '✅ 11/15 定案晚餐！現煮濃郁鮑魚粥＋賞冬季沙灘浪漫燈海' },
+          { num: 5, name: 'CLUB D OASIS 海景汗蒸幕', time: '20:00 – 22:30', lat: 35.1600, lng: 129.1688, desc: '泡完散步回🏠海雲飯店公寓僅10分鐘(或計程車3分鐘₩4,800)！' }
+        ]
+      },
+      day2: {
+        color: '#4f46e5',
+        hotels: [
+          {
+            shortLabel: '🏠 海雲飯店',
+            name: '海雲飯店公寓 (第1、2晚定案住宿)',
+            badge: '定案住宿｜早出晚歸起訖點',
+            color: '#e11d48',
+            lat: 35.1615,
+            lng: 129.1622,
+            desc: '早上步行15分至尾浦搭海岸列車；晚上從SPA LAND回🏠飯店計程車10分(₩7,200)或地鐵3站！'
+          }
+        ],
+        spots: [
+          { num: 1, name: '尾浦站 ➔ 松亭站 (海岸列車直達) ➔ Skyline Luge 滑車', time: '09:30 – 11:30', lat: 35.1932, lng: 129.2131, desc: '持 VBP 免費換海岸列車直達松亭轉滑車競速！' },
+          { num: 2, name: '龍宮海鮮刀削麵 (機張 Osiria 店) ＆ 樂天 Outlet', time: '11:45 – 14:15', lat: 35.1925, lng: 129.2148, desc: '✅ 11/15 定案午餐！超澎湃海鮮刀削麵，吃完順逛 Outlet 散步' },
+          { num: 3, name: '天空膠囊列車回程 (青沙浦 ➔ 尾浦・預訂 16:00 班次 16:00～16:30)', time: '15:30 – 17:00', lat: 35.1580, lng: 129.1721, desc: '青沙浦拍平交道＋搭夢幻膠囊列車看夕陽海景返回尾浦！（11/17 07:00 準時搶票）' },
+          { num: 4, name: '水邊最高豬肉湯飯 (廣安本館/海雲台店) ＆ 廣安大橋夜景', time: '17:15 – 19:30', lat: 35.1535, lng: 129.1185, desc: '✅ 11/15 定案晚餐！釜山第一名濃郁豬肉湯飯＋賞大橋夜景' },
+          { num: 5, name: '釜山新世界百貨 SPA LAND 汗蒸幕', time: '19:45 – 22:30', lat: 35.1689, lng: 129.1296, desc: '持 VBP 免費兌換豪華汗蒸幕，泡完搭3站地鐵回🏠海雲飯店公寓' }
+        ]
+      },
+      day3: {
+        color: '#0d9488',
+        hotels: [
+          {
+            shortLabel: '🏠 海雲退房',
+            name: '海雲飯店公寓 (10:30 退房起點)',
+            badge: 'Day 3 早上退房',
+            color: '#64748b',
+            lat: 35.1615,
+            lng: 129.1622,
+            desc: '10:30退房搭計程車前往松島海灘萬豪酒店寄放行李（車程約40分₩28,000）'
+          },
+          {
+            shortLabel: '🏠 松島萬豪',
+            name: '釜山松島海灘萬豪酒店 Fairfield (第3、4晚定案住宿)',
+            badge: '✅ 11/15 正式拍板入住！',
+            color: '#0284c7',
+            lat: 35.0754,
+            lng: 129.0173,
+            desc: '全落地窗松島海灘海景！往返南浦洞/札嘎其車程僅 10–12 分鐘（單台單趟約 ₩7,000）'
+          }
+        ],
+        spots: [
+          { num: 1, name: '札嘎其市場 & 新東亞水產市場 8587 號 (午餐：帝王蟹)', time: '10:30 – 13:30', lat: 35.0968, lng: 129.0306, desc: '✅ 11/15 定案午餐！松島萬豪寄放行李後直奔新東亞 8587 號大嗑帝王蟹！' },
+          { num: 2, name: '南浦洞 BIFF 廣場 & Olive Young 四層樓南浦店', time: '13:30 – 16:30', lat: 35.0986, lng: 129.0294, desc: '吃黑糖堅果糖餅＋逛四層樓 Olive Young 旗艦店' },
+          { num: 3, name: '富平罐頭夜市 & 螞蟻家辣炒章魚 / 人蔘雞湯', time: '16:45 – 18:45', lat: 35.1018, lng: 129.0260, desc: '逛罐頭夜市＋晚餐辣炒章魚或元祖首爾人蔘雞湯' },
+          { num: 4, name: '光復洞聖誕燈節 & 釜山塔 (鑽石塔)', time: '18:45 – 20:15', lat: 35.1006, lng: 129.0324, desc: '光復路聖誕燈海與龍頭山公園釜山塔夜景' },
+          { num: 5, name: '樂天超市 光復店 (Lotte Mart 伴手禮採買)', time: '20:15 – 22:00', lat: 35.0980, lng: 129.0363, desc: '買齊伴手禮後搭車 10 分鐘直達🏠松島萬豪 Check-in 休息！' }
+        ]
+      },
+      day4: {
+        color: '#e11d48',
+        hotels: [
+          {
+            shortLabel: '🏠 松島萬豪',
+            name: '釜山松島海灘萬豪酒店 Fairfield (第3、4晚定案住宿)',
+            badge: '定案住宿｜起訖點',
+            color: '#0284c7',
+            lat: 35.0754,
+            lng: 129.0173,
+            desc: '早上松島纜車站就在飯店旁；中午搭車去南浦烤肉＆醫美僅 10–12 分(₩7,000)；傍晚白淺灘看夕陽，晚上影島明星一隻雞回飯店僅 10 分！'
+          }
+        ],
+        spots: [
+          { num: 1, name: '松島灣纜車站 (松島海上纜車水晶車廂 ＋ 龍宮雲橋)', time: '09:30 – 11:30', lat: 35.0760, lng: 129.0205, desc: '持 VBP 免費搭水晶車廂＋探訪龍宮雲橋！就在松島萬豪旁步行即達' },
+          { num: 2, name: '南浦洞韓式烤肉 (烤肉的男子南浦店 / 韓牛烤肉午餐)', time: '11:45 – 13:15', lat: 35.0995, lng: 129.0320, desc: '✅ 順序對調定案！做臉前大啖美味韓牛/熟成豬肉烤肉，吃飽飽再去醫美！' },
+          { num: 3, name: '南浦洞醫美診所 (JRYN / V&S / 本思 5步驟專案療程)', time: '13:30 – 15:30', lat: 35.0988, lng: 129.0312, desc: '✅ 避開午餐油煙！水飛梭➔超微波消雙下巴➔黃金微針➔外泌體導入➔肉毒瘦臉' },
+          { num: 4, name: '白淺灘文化村 (絕影海岸海景懸崖咖啡廳看夕陽)', time: '15:45 – 17:30', lat: 35.0784, lng: 129.0453, desc: '搭車10分直達白淺灘！趕上 17:15 冬季絕美懸崖海景橘紅日落！' },
+          { num: 5, name: '明星一隻雞 (影島分店 명성닭한마리) ➔ 回松島萬豪', time: '18:00 – 20:30', lat: 35.0925, lng: 129.0402, desc: '✅ 白淺灘車程8分！清爽鮮美全雞清湯＋刀削麵，做完臉吃溫和不刺激，吃完回松島萬豪！' }
+        ]
+      },
+      day5: {
+        color: '#059669',
+        hotels: [
+          {
+            shortLabel: '🏠 松島萬豪',
+            name: '釜山松島海灘萬豪酒店 Fairfield (退房出發點)',
+            badge: '定案住宿退房',
+            color: '#0284c7',
+            lat: 35.0754,
+            lng: 129.0173,
+            desc: '台中組直達金海機場車程約30–35分(單台₩22,000)；桃園組搭車去西面寄行李車程約20–25分(₩14,000)'
+          }
+        ],
+        spots: [
+          { num: 1, name: '田浦咖啡街 (桃園組2人：濬豪 & 萱)', time: '10:30 – 13:00', lat: 35.1553, lng: 129.0635, desc: '送走台中組4人後，桃園組悠閒喝手沖咖啡與早午餐' },
+          { num: 2, name: '西面地下道街 - 西面 Mall (桃園組2人)', time: '13:00 – 15:45', lat: 35.1578, lng: 129.0590, desc: '西面地下街與百貨最後採買' },
+          { num: 3, name: '西面樂天百貨免稅店', time: '14:30 – 15:45', lat: 35.1566, lng: 129.0558, desc: '領取行李準備前往機場' },
+          { num: 4, name: '金海國際機場 (4班機分批返台：12:30 / 14:00 / 18:55 / 21:50)', time: '09:50 ～ 19:30', lat: 35.1732, lng: 128.9465, desc: '台中組 JX311(12:30)&LJ585(14:00)；桃園組 BR163(18:55)&LJ577(21:50)' }
+        ]
+      }
+    };
+
+    const maps = {};
+    const markersByDay = {};
+    const hotelMarkersByDay = {};
+    const boundsByDay = {};
+
+    function createHouseMarkerHtml(color, shortLabel) {
+      return `
+        <div class="house-pin-wrap">
+          <svg width="34" height="32" viewBox="0 0 36 34" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- Chimney -->
+            <rect x="24" y="4" width="4.5" height="9" rx="1" fill="${color}" stroke="#ffffff" stroke-width="1.5"/>
+            <!-- House Body & Roof -->
+            <path d="M18 3L3 16H7.5V30C7.5 31.1 8.4 32 9.5 32H26.5C27.6 32 28.5 31.1 28.5 30V16H33L18 3Z" fill="${color}" stroke="#ffffff" stroke-width="2.2" stroke-linejoin="round"/>
+            <!-- Door & Window -->
+            <rect x="15" y="21" width="6" height="11" rx="1.5" fill="#ffffff"/>
+            <circle cx="18" cy="14" r="3" fill="#fef08a"/>
+          </svg>
+          <span class="house-pin-label" style="background:${color}">${shortLabel}</span>
+        </div>
+      `;
+    }
+
+    function initAllMaps() {
+      Object.keys(itineraryMapData).forEach(dayKey => {
+        const dayInfo = itineraryMapData[dayKey];
+        const mapEl = document.getElementById(`map-${dayKey}`);
+        if (!mapEl) return;
+
+        const map = L.map(`map-${dayKey}`, {
+          scrollWheelZoom: false
+        });
+
+        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+          attribution: '&copy; OpenStreetMap contributors',
+          maxZoom: 19
+        }).addTo(map);
+
+        const spotLatlngs = [];
+        const allBoundsLatlngs = [];
+        const dayMarkers = [];
+        const dayHotelMarkers = [];
+
+        dayInfo.spots.forEach((spot, idx) => {
+          // Slightly offset Day 1 Spot 1 if it shares exact coords with Hotel so both markers are clearly visible
+          const lat = (dayKey === 'day1' && idx === 0) ? spot.lat - 0.00055 : spot.lat;
+          const lng = (dayKey === 'day1' && idx === 0) ? spot.lng + 0.00055 : spot.lng;
+          const pos = [lat, lng];
+          spotLatlngs.push(pos);
+          allBoundsLatlngs.push(pos);
+
+          const icon = L.divIcon({
+            className: '',
+            html: `<div class="num-marker" style="background:${dayInfo.color}">${spot.num}</div>`,
+            iconSize: [28, 28],
+            iconAnchor: [14, 14],
+            popupAnchor: [0, -14]
+          });
+
+          const gmapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(spot.name + ' 釜山')}`;
+          const popupHtml = `
+            <div class="p-1 min-w-[190px]">
+              <div class="text-xs font-bold text-slate-400">${spot.time}</div>
+              <div class="text-sm font-bold text-slate-800 mt-0.5">${spot.num}. ${spot.name}</div>
+              <div class="text-xs text-slate-600 mt-1">${spot.desc}</div>
+              <a href="${gmapUrl}" target="_blank" rel="noopener" class="inline-block mt-2 text-xs font-bold text-sky-600 hover:underline">
+                ↗ 在 Google Maps 開啟導航
+              </a>
+            </div>
+          `;
+
+          const marker = L.marker(pos, { icon }).addTo(map).bindPopup(popupHtml);
+          dayMarkers.push(marker);
+        });
+
+        // Draw main spots polyline
+        L.polyline(spotLatlngs, {
+          color: dayInfo.color,
+          weight: 3.5,
+          opacity: 0.78,
+          dashArray: '6, 8'
+        }).addTo(map);
+
+        // Render House-shaped Hotel Markers & Hotel-to-Spot connector lines
+        if (dayInfo.hotels && dayInfo.hotels.length > 0) {
+          dayInfo.hotels.forEach(hotel => {
+            const hPos = [hotel.lat, hotel.lng];
+            allBoundsLatlngs.push(hPos);
+
+            const houseIcon = L.divIcon({
+              className: '',
+              html: createHouseMarkerHtml(hotel.color, hotel.shortLabel),
+              iconSize: [64, 48],
+              iconAnchor: [32, 24],
+              popupAnchor: [0, -22]
+            });
+
+            const gmapHotelUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(hotel.name + ' 釜山')}`;
+            const hotelPopupHtml = `
+              <div class="p-1 min-w-[200px]">
+                <div class="inline-block px-2 py-0.5 rounded text-[10px] font-bold text-white mb-1" style="background:${hotel.color}">
+                  🏠 ${hotel.badge}
+                </div>
+                <div class="text-sm font-bold text-slate-800">${hotel.name}</div>
+                <div class="text-xs text-slate-600 mt-1">${hotel.desc}</div>
+                <a href="${gmapHotelUrl}" target="_blank" rel="noopener" class="inline-block mt-2 text-xs font-bold text-rose-600 hover:underline">
+                  ↗ 在 Google Maps 查看飯店位置
+                </a>
+              </div>
+            `;
+
+            const hMarker = L.marker(hPos, { icon: houseIcon, zIndexOffset: 1000 })
+              .addTo(map)
+              .bindPopup(hotelPopupHtml);
+            dayHotelMarkers.push(hMarker);
+
+            // Connect hotel to first and last spot of the day with a subtle dotted line
+            if (spotLatlngs.length > 0) {
+              L.polyline([hPos, spotLatlngs[0]], {
+                color: hotel.color,
+                weight: 2,
+                opacity: 0.55,
+                dashArray: '3, 6'
+              }).addTo(map);
+              if (spotLatlngs.length > 1) {
+                L.polyline([spotLatlngs[spotLatlngs.length - 1], hPos], {
+                  color: hotel.color,
+                  weight: 2,
+                  opacity: 0.45,
+                  dashArray: '3, 6'
+                }).addTo(map);
+              }
+            }
+          });
+        }
+
+        const bounds = L.latLngBounds(allBoundsLatlngs);
+        map.fitBounds(bounds, { padding: [36, 36] });
+
+        maps[dayKey] = map;
+        markersByDay[dayKey] = dayMarkers;
+        hotelMarkersByDay[dayKey] = dayHotelMarkers;
+        boundsByDay[dayKey] = bounds;
+      });
+    }
+
+    function focusSpot(dayKey, index) {
+      const map = maps[dayKey];
+      const marker = markersByDay[dayKey]?.[index];
+      if (!map || !marker) return;
+
+      map.setView(marker.getLatLng(), 15, { animate: true });
+      marker.openPopup();
+    }
+
+    function focusHotel(dayKey, hotelIndex) {
+      const map = maps[dayKey];
+      const marker = hotelMarkersByDay[dayKey]?.[hotelIndex];
+      if (!map || !marker) return;
+
+      map.setView(marker.getLatLng(), 15, { animate: true });
+      marker.openPopup();
+    }
+
+    function resetDayMap(dayKey) {
+      const map = maps[dayKey];
+      const bounds = boundsByDay[dayKey];
+      if (!map || !bounds) return;
+
+      map.closePopup();
+      map.fitBounds(bounds, { padding: [36, 36], animate: true });
+    }
+
+    function filterDay(day) {
+      document.querySelectorAll('.day-tab').forEach(btn => {
+        if (btn.getAttribute('data-day') === day) {
+          btn.classList.add('active');
+        } else {
+          btn.classList.remove('active');
+        }
+      });
+
+      document.querySelectorAll('.day-card').forEach(card => {
+        const cardDay = card.getAttribute('data-day-card');
+        if (day === 'all' || cardDay === day) {
+          card.style.display = 'block';
+          setTimeout(() => {
+            if (maps[cardDay]) {
+              maps[cardDay].invalidateSize();
+              maps[cardDay].fitBounds(boundsByDay[cardDay], { padding: [32, 32] });
+            }
+          }, 50);
+        } else {
+          card.style.display = 'none';
+        }
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', initAllMaps);
+  </script>
+</body>
+</html>
